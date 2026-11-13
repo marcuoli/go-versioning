@@ -45,22 +45,28 @@ func rebindFixture(t *testing.T) (*Store, RebindOptions) {
 	o.LastNumber = st.LastNumber
 	return s, o
 }
-func moveRebind(t *testing.T, s *Store, o RebindOptions) *Store {
+
+// Windows can keep a closed counter file or removed lock delete-pending briefly.
+// Only disposable fixture directory moves retry permission errors; migration
+// production code never moves directories or changes filesystem permissions.
+func renameRebindFixture(t *testing.T, old, new string) {
 	t.Helper()
-	if e := os.Rename(o.OldMain, o.NewMain); e != nil {
-		t.Fatal(e)
-	}
-	var renameErr error
+	var err error
 	for attempt := 0; attempt < 20; attempt++ {
-		renameErr = os.Rename(o.OldProject, o.NewProject)
-		if renameErr == nil || !errors.Is(renameErr, os.ErrPermission) {
+		err = os.Rename(old, new)
+		if err == nil || !errors.Is(err, os.ErrPermission) {
 			break
 		}
 		time.Sleep(25 * time.Millisecond)
 	}
-	if e := renameErr; e != nil {
-		t.Fatal(e)
+	if err != nil {
+		t.Fatal(err)
 	}
+}
+func moveRebind(t *testing.T, s *Store, o RebindOptions) *Store {
+	t.Helper()
+	renameRebindFixture(t, o.OldMain, o.NewMain)
+	renameRebindFixture(t, o.OldProject, o.NewProject)
 	rel, e := filepath.Rel(o.OldProject, s.path)
 	if e != nil {
 		t.Fatal(e)

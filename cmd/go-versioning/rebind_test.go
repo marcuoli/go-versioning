@@ -64,18 +64,17 @@ func TestCounterRebindCLI(t *testing.T) {
 	if _, code := invoke(args...); code != 0 {
 		t.Fatal(code)
 	}
-	if e = os.Rename(oldMain, newMain); e != nil {
-		t.Fatal(e)
-	}
-	for attempt := 0; attempt < 20; attempt++ {
-		e = os.Rename(oldProject, newProject)
-		if e == nil || !errors.Is(e, os.ErrPermission) {
-			break
+	for _, move := range [][2]string{{oldMain, newMain}, {oldProject, newProject}} {
+		for attempt := 0; attempt < 20; attempt++ {
+			e = os.Rename(move[0], move[1])
+			if e == nil || !errors.Is(e, os.ErrPermission) {
+				break
+			}
+			time.Sleep(25 * time.Millisecond)
 		}
-		time.Sleep(25 * time.Millisecond)
-	}
-	if e != nil {
-		t.Fatal(e)
+		if e != nil {
+			t.Fatal(e)
+		}
 	}
 	args[2] = "finalize"
 	args[4] = newMain
