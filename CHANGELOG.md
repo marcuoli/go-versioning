@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-## 0.4.0+20261113.21
+## 0.4.0+20261113.22
 
+- **Issue #20:** Bound native Windows fixture directory rename retries for transient delete-pending files/locks without changing production directory ownership or move behavior.
 - **Issue #20:** Add explicit prepare/finalize/status root rebinding with schema4 fencing, exact path/identity/high-water checks, preserved journal and owner provenance, and no allocation; require explicit manual opt-in for public source copying while retaining automatic validation.
 
 - **Issue #18:** Require Go 1.27.4 in the module and existing CI, and document the independently verified Go 1.20 source-compatibility floor in README text and badges.
