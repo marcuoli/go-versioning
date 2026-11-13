@@ -151,10 +151,13 @@ func (s *Store) RelocateVersion(ctx context.Context, file string) (result Status
 	if err != nil {
 		return result, err
 	}
-	if h.Schema == 3 && h.VersionFile != file {
+	if h.Schema == 4 && h.VersionPending {
+		return result, errors.New("root rebinding is pending; use counter-rebind finalize")
+	}
+	if h.Schema >= 3 && h.VersionFile != file {
 		return result, errors.New("authority is bound to another main VERSION; alternate copies are forbidden")
 	}
-	if h.Schema == 3 && !h.VersionPending {
+	if h.Schema >= 3 && !h.VersionPending {
 		records, e := s.ledger(ctx)
 		if e != nil {
 			return result, e

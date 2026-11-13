@@ -185,7 +185,7 @@ func (s *Store) readBaseline(h header) (baseline, error) {
 		}
 		return b, nil
 	}
-	if h.Schema != 2 && h.Schema != 3 {
+	if h.Schema < 2 {
 		return b, errors.New("legacy header cannot contain a baseline")
 	}
 	if err := readJSON(path, &b); err != nil {
@@ -212,7 +212,7 @@ func (s *Store) checkVersion(last uint64, optional bool) error {
 		return err
 	}
 	path := filepath.Join(s.path, "VERSION")
-	if h.Schema == 3 {
+	if h.Schema >= 3 {
 		path = h.VersionFile
 	}
 	return checkNumberFile(path, last, optional)
@@ -243,7 +243,7 @@ func (s *Store) replaceVersion(last uint64) error {
 		return err
 	}
 	path := filepath.Join(s.path, "VERSION")
-	if h.Schema == 3 {
+	if h.Schema >= 3 {
 		path = h.VersionFile
 	}
 	return replaceBytes(path, []byte(fmt.Sprintf("%d\n", last)))

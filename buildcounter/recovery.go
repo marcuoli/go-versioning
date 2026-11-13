@@ -41,7 +41,7 @@ type recoveryReceipt struct {
 	CreatedTime     string `json:"created_time"`
 }
 
-// RecoverVersion repairs only a lagging schema-3 VERSION from a complete ledger.
+// RecoverVersion repairs only a lagging bound VERSION from a complete ledger.
 // All normal operations still fail closed on disagreement. A synced immutable
 // receipt preserves the original bytes before publication; an exact retry can
 // finish a failed publication, but never infer or truncate missing history.
@@ -62,7 +62,7 @@ func (s *Store) RecoverVersion(ctx context.Context, o RecoveryOptions) (result R
 	if err != nil {
 		return result, err
 	}
-	if h.Schema != 3 || h.VersionFile != file {
+	if h.Schema < 3 || h.VersionFile != file {
 		return result, errors.New("recovery requires the bound permanent main VERSION")
 	}
 	if err = s.checkLocationEvidence(h); err != nil {

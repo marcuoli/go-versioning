@@ -100,14 +100,14 @@ func readHeader(path string) (header, error) {
 	if err := readJSON(filepath.Join(path, "counter.json"), &h); err != nil {
 		return h, err
 	}
-	if (h.Schema != 1 && h.Schema != 2 && h.Schema != 3) || !identityPattern.MatchString(h.Application) || !authorityPattern.MatchString(h.CounterID) || h.CreatedTime == "" {
+	if (h.Schema < 1 || h.Schema > 4) || !identityPattern.MatchString(h.Application) || !authorityPattern.MatchString(h.CounterID) || h.CreatedTime == "" {
 		return h, errors.New("invalid counter authority metadata")
 	}
 	if _, err := versioning.Resolve(versioning.Info{BuildTime: h.CreatedTime}, versioning.Info{}); err != nil {
 		return h, err
 	}
-	if h.Schema == 3 {
-		if h.JournalPath != filepath.Clean(path) {
+	if h.Schema >= 3 {
+		if h.JournalPath != filepath.Clean(path) && !(h.Schema == 4 && h.VersionPending) {
 			return h, errors.New("authority journal path changed or was copied; resume only on its original host/path")
 		}
 		if !filepath.IsAbs(h.VersionFile) || filepath.Base(h.VersionFile) != "VERSION" || len(h.VersionFile) > 4096 {
@@ -115,6 +115,16 @@ func readHeader(path string) (header, error) {
 		}
 	} else if h.JournalPath != "" || h.VersionFile != "" || h.VersionPending || h.HadVersion || h.LocatedNumber != 0 {
 		return h, errors.New("legacy schema cannot contain VERSION location state")
+	}
+	if h.Schema == 4 {
+		if h.RebindSHA256 == "" {
+			return h, errors.New("schema4 requires rebinding provenance")
+		}
+		if _, e := readRebind(path, h); e != nil {
+			return h, e
+		}
+	} else if h.RebindSHA256 != "" {
+		return h, errors.New("legacy schema cannot contain rebinding state")
 	}
 	directory, err := os.Lstat(filepath.Join(path, "reservations"))
 	if err != nil {
@@ -131,6 +141,11 @@ func (s *Store) ledgerState(ctx context.Context, verifyVersion bool) ([]Reservat
 	h, err := readHeader(s.path)
 	if err != nil {
 		return nil, err
+	}
+	if verifyVersion && h.Schema < 4 {
+		if _, e := os.Lstat(filepath.Join(s.path, "rebind.json")); !errors.Is(e, os.ErrNotExist) {
+			return nil, errors.New("root rebinding preparation is incomplete; retry exact counter-rebind prepare")
+		}
 	}
 	b, err := s.readBaseline(h)
 	if err != nil {
@@ -186,7 +201,7 @@ func (s *Store) ledgerState(ctx context.Context, verifyVersion bool) ([]Reservat
 		if err != nil {
 			return nil, err
 		}
-		if h.Schema == 3 {
+		if h.Schema >= 3 {
 			err = s.checkLocation(h, last)
 		} else {
 			err = s.checkVersion(last, false)
