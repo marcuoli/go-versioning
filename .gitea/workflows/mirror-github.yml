@@ -1,10 +1,12 @@
 name: Copy to GitHub
 
 on:
-  push:
-    branches: ['**']
-    tags: ['**']
   workflow_dispatch:
+    inputs:
+      publish_public_copy:
+        description: 'Explicitly authorize copying every source branch and tag publicly'
+        required: true
+        default: 'false'
 
 # Keep all branch and tag copies in one queue.
 concurrency:
@@ -16,6 +18,7 @@ permissions:
 
 jobs:
   copy:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.publish_public_copy == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

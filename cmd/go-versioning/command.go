@@ -22,6 +22,7 @@ Usage:
   go-versioning counter-migrate --repo DIR --store ABSOLUTE_PATH --app ID (--seed-file JSON | --seed-commits --evidence TEXT) [--json]
   go-versioning counter-check --repo DIR --store ABSOLUTE_PATH --app ID [--main-repo DIR] [--json]
   go-versioning counter-relocate --repo DIR --main-repo MAIN --store ABSOLUTE_PATH --app ID [--json]
+  go-versioning counter-rebind --phase prepare|finalize|status --main-repo MAIN --store PATH --app ID --counter-id ID --expected-last N --old-main ROOT --new-main ROOT --old-project ROOT --new-project ROOT [--apply] [--json]
   go-versioning counter-recover --repo DIR --main-repo MAIN --store ABSOLUTE_PATH --app ID --counter-id ID --expected-current N --expected-last N [--apply] [--json]
   go-versioning counter-status --repo DIR --store ABSOLUTE_PATH --app ID [--json]
   go-versioning build --repo DIR --store ABSOLUTE_PATH --app ID --request-id ID [--json | --format ldflags]
@@ -96,6 +97,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	command := args[0]
+	if command == "counter-rebind" {
+		return runRebind(ctx, args[1:], stdout, stderr)
+	}
 	if command == "counter-recover" || command == "counter-check" || command == "counter-relocate" || command == "counter-init" || command == "counter-migrate" || command == "counter-status" || command == "build" {
 		return runCounter(ctx, args, stdout, stderr)
 	}

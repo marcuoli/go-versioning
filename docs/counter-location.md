@@ -159,3 +159,6 @@ A reviewed project-owned library compilation or explicit release-source-package
 workflow may reserve once at its defined logical artifact-production boundary.
 Automatic hosting archives remain excluded. Preserve all already-issued attempts,
 receipts and baseline continuity; this classification never erases/reseeds history.
+
+For explicit renames of already-bound canonical and external project roots, use
+[guarded root rebinding](counter-rebind.md); legacy counter-relocate cannot rebind schema3 paths.

@@ -56,6 +56,7 @@ type Status struct {
 	LocationCompliant bool   `json:"location_compliant"`
 }
 type header struct {
+	RebindSHA256   string `json:"rebind_sha256,omitempty"`
 	Schema         int    `json:"schema"`
 	Application    string `json:"application"`
 	CounterID      string `json:"counter_id"`
