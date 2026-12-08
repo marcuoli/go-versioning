@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Retire the superseded Gitea GitHub mirror workflow. Public mirrors use the authenticated local sync helper.
+
 ## 0.4.0+20261113.22
 
 - **Issue #20:** Bound native Windows fixture directory rename retries for transient delete-pending files/locks without changing production directory ownership or move behavior.
