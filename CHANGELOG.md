@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document previewing, applying, and verifying public mirror updates through the local HTTPS helper.
+
 - Retire the superseded Gitea GitHub mirror workflow. Public mirrors use the authenticated local sync helper.
 
 ## 0.4.0+20261113.22
